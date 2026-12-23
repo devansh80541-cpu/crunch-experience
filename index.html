@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Lay's Crunch Lab — 3D Flavor Experience</title>
+    <meta
+      name="description"
+      content="A scroll-driven 3D flavor showcase for Lay's chips: interactive bag carousel, inside-the-bag story, Build-a-Box shop, and The Rack."
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FFC812' stroke='%23E21A22' stroke-width='4'/%3E%3Cpath d='M4 28h56v12H4z' fill='%23E21A22'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='900' font-size='16' fill='%23FFF'%3ELay's%3C/text%3E%3C/svg%3E" />
+  </head>
+  <body data-active-flavor="flamin-hot">
+    <!-- Preloader -->
+    <div id="preloader" class="preloader" aria-live="polite" aria-label="Loading Lay's Crunch Lab">
+      <div class="preloader-storm" id="preloader-storm" aria-hidden="true"></div>
+      <div class="preloader-center">
+        <div class="preloader-chip-stage" aria-hidden="true">
+          <div class="preloader-chip" id="preloader-chip">
+            <svg viewBox="0 0 220 150" class="preloader-chip-svg">
+              <defs>
+                <radialGradient id="chipGrad" cx="42%" cy="38%" r="68%">
+                  <stop offset="0%" stop-color="#FFE680" />
+                  <stop offset="48%" stop-color="#F6B926" />
+                  <stop offset="86%" stop-color="#CF7A0D" />
+                  <stop offset="100%" stop-color="#8C4305" />
+                </radialGradient>
+                <filter id="chipShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000" flood-opacity="0.45" />
+                </filter>
+              </defs>
+              <path
+                d="M24,78 C18,44 58,18 112,24 C166,30 206,52 198,84 C190,116 142,134 92,126 C44,119 30,108 24,78 Z"
+                fill="url(#chipGrad)"
+                filter="url(#chipShadow)"
+              />
+              <ellipse cx="90" cy="64" rx="22" ry="12" fill="#FFF0A8" opacity="0.28" transform="rotate(-14 90 64)" />
+              <ellipse cx="144" cy="84" rx="16" ry="9" fill="#FFF0A8" opacity="0.22" transform="rotate(10 144 84)" />
+              <ellipse cx="64" cy="96" rx="10" ry="6" fill="#9E5206" opacity="0.22" />
+              <ellipse cx="122" cy="52" rx="11" ry="7" fill="#9E5206" opacity="0.18" />
+            </svg>
+            <div class="preloader-seasoning" id="preloader-seasoning"></div>
+          </div>
+        </div>
+        <div class="preloader-brand">
+          <span class="preloader-logo-text">CRUNCH LAB</span>
+          <span class="preloader-status" id="preloader-status">Baking fresh packs…</span>
+        </div>
+        <div class="preloader-bar-wrap">
+          <div class="preloader-bar" id="preloader-bar"></div>
+        </div>
+        <div class="preloader-pct" id="preloader-pct">00%</div>
+      </div>
+    </div>
+
+    <!-- Single Fixed WebGL Canvas behind Hero, Inside & Storm -->
+    <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+
+    <!-- Header -->
+    <header class="site-header" id="site-header">
+      <a href="#flavors" class="brand-lockup" data-nav="flavors" aria-label="Lay's Crunch Lab Home">
+        <span class="lays-badge" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="44" height="44">
+            <defs>
+              <radialGradient id="sunHdr" cx="42%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#FFF266" />
+                <stop offset="55%" stop-color="#FFCA08" />
+                <stop offset="100%" stop-color="#E39D00" />
+              </radialGradient>
+              <linearGradient id="ribHdr" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F0232B" />
+                <stop offset="100%" stop-color="#B00D16" />
+              </linearGradient>
+            </defs>
+            <circle cx="40" cy="40" r="37" fill="url(#sunHdr)" stroke="#FFFFFF" stroke-width="2.2" />
+            <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(226,26,34,0.22)" stroke-width="1" />
+            <path d="M4,29 Q40,21 76,29 L76,52 Q40,46 4,52 Z" fill="url(#ribHdr)" />
+            <path d="M6,29.5 Q40,22 74,29.5" stroke="#FFEB70" stroke-width="1.4" fill="none" opacity="0.85" />
+            <text
+              x="40"
+              y="47"
+              text-anchor="middle"
+              font-family="'Pacifico', Georgia, serif"
+              font-size="22"
+              fill="#FFFFFF"
+              transform="rotate(-5 40 40)"
+              style="filter: drop-shadow(0 1.5px 1px rgba(0,0,0,0.35));"
+            >Lay's</text>
+          </svg>
+        </span>
+        <span class="brand-wordmark">CRUNCH LAB</span>
+      </a>
+
+      <nav class="header-pill-nav" id="header-nav" aria-label="Primary navigation">
+        <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+        <a href="#flavors" class="nav-link is-active" data-section="flavors">Flavors</a>
+        <a href="#inside" class="nav-link" data-section="inside">Inside</a>
+        <a href="#shop" class="nav-link" data-section="shop">Shop</a>
+        <a href="#range" class="nav-link" data-section="range">Range</a>
+        <a href="#qa" class="nav-link" data-section="qa">Q&amp;A</a>
+        <a href="#join" class="nav-link" data-section="join">Join</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="pill-btn audio-btn" id="audio-toggle" aria-pressed="false" aria-label="Toggle sound effects">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="audio-label" id="audio-label">OFF</span>
+        </button>
+
+        <a
+          href="https://www.instagram.com/titan.1300/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pill-btn ig-btn"
+          aria-label="Instagram @titan.1300"
+          title="Instagram @titan.1300"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+          </svg>
+        </a>
+
+        <button type="button" class="pill-btn cta-btn" id="first-dibs-open">First dibs</button>
+      </div>
+    </header>
+
+    <main id="smooth-content">
+      <!-- ==================== SECTION 1: HERO CAROUSEL ==================== -->
+      <section class="hero-section" id="flavors" aria-label="Flavor carousel">
+        <span class="crosshair ch-tl" aria-hidden="true">+</span>
+        <span class="crosshair ch-tr" aria-hidden="true">+</span>
+        <span class="crosshair ch-bl" aria-hidden="true">+</span>
+        <span class="crosshair ch-br" aria-hidden="true">+</span>
+
+        <p class="hero-hint">DRAG TO BROWSE &bull; CLICK TO ZOOM &bull; SCROLL TO EXPLORE</p>
+
+        <!-- Invisible interactive hit layer for dragging & clicking bags -->
+        <div class="hero-stage-hit" id="hero-stage-hit" role="region" aria-roledescription="carousel" aria-label="Lay's flavors"></div>
+
+        <!-- Subtle floating HTML ingredient accents synced with active flavor -->
+        <div class="hero-ingredients-layer" id="hero-ingredients-layer" aria-hidden="true"></div>
+
+        <!-- Center floor contact shadow -->
+        <div class="hero-floor-shadow" aria-hidden="true"></div>
+
+        <!-- Left / Right Controls -->
+        <div class="hero-arrows">
+          <button type="button" class="circle-btn" id="hero-prev" aria-label="Previous flavor">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+          </button>
+          <button type="button" class="circle-btn" id="hero-next" aria-label="Next flavor">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+          </button>
+        </div>
+
+        <!-- Active Flavor Headline -->
+        <div class="hero-title-wrap" aria-live="polite">
+          <h1 class="hero-title" id="hero-title">
+            <span class="title-line"><span>FLAMIN'</span></span>
+            <span class="title-line"><span>HOT</span></span>
+          </h1>
+          <p class="hero-subline" id="hero-subline" hidden></p>
+        </div>
+
+        <!-- Big Outline Index + Autoplay -->
+        <div class="hero-corner-right">
+          <div class="hero-outline-num" id="hero-outline-num" aria-hidden="true">05</div>
+          <button type="button" class="autoplay-btn" id="autoplay-toggle" aria-pressed="true">
+            <span class="autoplay-icon" id="autoplay-icon" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="2.8" height="9" rx="0.8" /><rect x="7.2" y="1.5" width="2.8" height="9" rx="0.8" /></svg>
+            </span>
+            <span id="autoplay-label">AUTOPLAY</span>
+          </button>
+        </div>
+
+        <!-- Inspect Mode Overlay HUD (appears when center bag clicked) -->
+        <div class="inspect-hud" id="inspect-hud" hidden aria-modal="false" aria-label="Flavor inspection">
+          <button type="button" class="inspect-close pill-btn" id="inspect-close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            Close inspect
+          </button>
+          <div class="inspect-panel" id="inspect-panel">
+            <div class="inspect-meta" id="inspect-meta">05 / 09</div>
+            <h2 class="inspect-name" id="inspect-name">FLAMIN' HOT</h2>
+            <p class="inspect-desc" id="inspect-desc"></p>
+            <div class="inspect-meters" id="inspect-meters"></div>
+            <p class="inspect-rotate-hint">Drag bag to spin 360&deg;</p>
+            <div class="inspect-actions">
+              <button type="button" class="inspect-add-btn" id="inspect-add-box">Add to 3-Pack Box</button>
+              <button type="button" class="inspect-flip-btn" id="inspect-flip">Flip bag</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: PINNED SCROLL STORY ==================== -->
+      <section class="story-section" id="inside" aria-label="Inside the bag story">
+        <div class="story-pin" id="story-pin">
+          <span class="crosshair ch-tl" aria-hidden="true">+</span>
+          <span class="crosshair ch-tr" aria-hidden="true">+</span>
+          <span class="crosshair ch-bl" aria-hidden="true">+</span>
+          <span class="crosshair ch-br" aria-hidden="true">+</span>
+
+          <!-- Giant outlined backdrop digit / geometric frame -->
+          <div class="story-backdrop-num" id="story-backdrop-num" aria-hidden="true">01</div>
+          <div class="story-backdrop-word" id="story-backdrop-word" aria-hidden="true">AIR-CUSHIONED</div>
+
+          <!-- Left Column: Chapter Progress + Copy -->
+          <div class="story-copy">
+            <div class="chapter-progress">
+              <span class="chapter-badge" id="chapter-badge">01</span>
+              <div class="chapter-track"><span class="chapter-fill" id="chapter-fill"></span></div>
+              <span class="chapter-total">04</span>
+            </div>
+
+            <div class="chapter-kicker" id="chapter-kicker">&mdash; CHAPTER 01 &mdash; THE BAG</div>
+            <h2 class="chapter-title" id="chapter-title">
+              <span class="title-line"><span>BUILT TO</span></span>
+              <span class="title-line"><span>PROTECT</span></span>
+            </h2>
+            <p class="chapter-body" id="chapter-body">
+              A pillow of air cushions every chip, while a foil-lined film keeps out light and moisture until the moment you tear it open.
+            </p>
+          </div>
+
+          <!-- Projected 3D Hotspot Callouts SVG + HTML -->
+          <svg class="story-leaders" id="story-leaders" aria-hidden="true"></svg>
+          <div class="story-hotspots" id="story-hotspots" aria-hidden="true"></div>
+
+          <!-- Right Column: Vertical Chapter Stepper -->
+          <div class="story-stepper" role="tablist" aria-label="Story chapters">
+            <span class="story-stepper-line" aria-hidden="true"></span>
+            <button type="button" class="step-node is-active" data-chapter="0" role="tab" aria-selected="true" aria-label="Chapter 1: The Bag">
+              <span class="step-label"><strong>01 THE BAG</strong><small>Air-cushioned pack</small></span>
+              <span class="step-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2" /><path d="M6 7h12M6 17h12" /></svg>
+              </span>
+            </button>
+            <button type="button" class="step-node" data-chapter="1" role="tab" aria-selected="false" aria-label="Chapter 2: The Potato">
+              <span class="step-label"><strong>02 THE POTATO</strong><small>Farm-grown crunch</small></span>
+              <span class="step-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="8" ry="6" transform="rotate(-18 12 12)" /><circle cx="10" cy="11" r="1" /><circle cx="14.5" cy="13" r="1" /></svg>
+              </span>
+            </button>
+            <button type="button" class="step-node" data-chapter="2" role="tab" aria-selected="false" aria-label="Chapter 3: The Kettle">
+              <span class="step-label"><strong>03 THE COOK</strong><small>Light golden crisp</small></span>
+              <span class="step-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="8" ry="5.5" /><path d="M8 10c2 2 6 2 8 0" /></svg>
+              </span>
+            </button>
+            <button type="button" class="step-node" data-chapter="3" role="tab" aria-selected="false" aria-label="Chapter 4: The Seasoning">
+              <span class="step-label"><strong>04 THE SPICE</strong><small>Bold even dusting</small></span>
+              <span class="step-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" /></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: CHIP STORM BRIDGE ==================== -->
+      <section class="storm-section" id="storm" aria-hidden="true">
+        <div class="storm-inner">
+          <div class="storm-word" id="storm-word">CRUNCH</div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 4: SHOP (THE WALL + BUILD-A-BOX) ==================== -->
+      <section class="shop-section" id="shop" aria-label="Shop Lay's flavors">
+        <!-- Part 1: The Wall -->
+        <div class="wall-wrap">
+          <span class="crosshair dark ch-tl" aria-hidden="true">+</span>
+          <span class="crosshair dark ch-tr" aria-hidden="true">+</span>
+          <span class="crosshair dark ch-bl" aria-hidden="true">+</span>
+          <span class="crosshair dark ch-br" aria-hidden="true">+</span>
+
+          <div class="wall-header">
+            <div>
+              <p class="section-eyebrow">THE WALL &mdash; PICK A BAG, ANY BAG</p>
+              <h2 class="section-display">
+                <span>GRAB</span>
+                <span>A BAG</span>
+              </h2>
+            </div>
+            <p class="wall-hint">
+              Tilt a card, press it, poke the bag. Hit
+              <span class="inline-plus" aria-hidden="true">+</span>
+              to drop a flavor into your box.
+            </p>
+          </div>
+
+          <div class="wall-grid" id="wall-grid"></div>
+        </div>
+
+        <!-- Part 2: Build-a-Box -->
+        <div class="box-wrap" id="build-a-box">
+          <span class="crosshair ch-tl" aria-hidden="true">+</span>
+          <span class="crosshair ch-tr" aria-hidden="true">+</span>
+          <span class="crosshair ch-bl" aria-hidden="true">+</span>
+          <span class="crosshair ch-br" aria-hidden="true">+</span>
+
+          <div class="box-bg-rings" id="box-bg-rings" aria-hidden="true"></div>
+
+          <div class="box-grid">
+            <div class="box-left">
+              <p class="section-eyebrow light">BUILD-A-BOX &mdash; CONCEPT STORE</p>
+              <h2 class="box-title">
+                <span class="box-title-line">BUILD YOUR</span>
+                <span class="box-title-line"><span class="box-num-tile">3</span> PACK &amp;</span>
+                <span class="box-title-line outline-text">SAVE $1.49</span>
+              </h2>
+
+              <div class="box-selector-grid" id="box-selector-grid" role="list" aria-label="Choose flavors for your 3-pack"></div>
+
+              <p class="box-micro">TAP A BAG &mdash; OR DRAG IT INTO THE TRAY</p>
+            </div>
+
+            <div class="box-right">
+              <div class="box-tray" id="box-tray" aria-label="3-pack tray" role="region">
+                <div class="tray-slot" data-slot="0">
+                  <div class="tray-empty"><span>01</span><small>Drop flavor</small></div>
+                </div>
+                <div class="tray-slot" data-slot="1">
+                  <div class="tray-empty"><span>02</span><small>Drop flavor</small></div>
+                </div>
+                <div class="tray-slot" data-slot="2">
+                  <div class="tray-empty"><span>03</span><small>Drop flavor</small></div>
+                </div>
+              </div>
+
+              <button type="button" class="box-checkout-btn" id="box-add-basket" disabled>
+                <span class="checkout-label" id="box-cta-label">PICK 3 MORE</span>
+                <span class="checkout-price" id="box-cta-price">
+                  <s id="box-price-was">$7.47</s>
+                  <strong id="box-price-now">$5.98</strong>
+                </span>
+              </button>
+              <p class="box-micro center">CONCEPT ONLY &mdash; NOTHING IS CHARGED</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 5: THE RACK ==================== -->
+      <section class="rack-section" id="range" aria-label="The Rack flavor rail">
+        <span class="crosshair dark ch-tl" aria-hidden="true">+</span>
+        <span class="crosshair dark ch-tr" aria-hidden="true">+</span>
+        <span class="crosshair dark ch-bl" aria-hidden="true">+</span>
+        <span class="crosshair dark ch-br" aria-hidden="true">+</span>
+
+        <div class="rack-wire-bg" id="rack-wire-bg" aria-hidden="true">01 &nbsp; 02 &nbsp; 03</div>
+
+        <div class="rack-header">
+          <div>
+            <p class="section-eyebrow">THE RACK &mdash; 09 FLAVORS</p>
+            <h2 class="section-display">
+              <span>PICK YOUR</span>
+              <span>CRUNCH</span>
+            </h2>
+          </div>
+          <p class="rack-hint">
+            Drag the rail to browse. Run your cursor through the bags. Tap one to spin it on its hook.
+          </p>
+        </div>
+
+        <div class="rack-stage" id="rack-stage">
+          <div class="rack-rail-bar" aria-hidden="true"></div>
+          <div class="rack-track" id="rack-track"></div>
+        </div>
+
+        <div class="rack-controls">
+          <div class="rack-counter" id="rack-counter">03 / 09</div>
+          <div class="rack-ruler" id="rack-ruler" role="slider" aria-label="Scrub the flavor rack" aria-valuemin="1" aria-valuemax="9" aria-valuenow="3" tabindex="0">
+            <div class="ruler-ticks" id="ruler-ticks" aria-hidden="true"></div>
+            <div class="ruler-needle" id="ruler-needle" aria-hidden="true"></div>
+          </div>
+          <div class="rack-drag-hint">DRAG THE WHEEL</div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 6: Q&A ==================== -->
+      <section class="qa-section" id="qa" aria-label="Questions and answers">
+        <div class="qa-inner">
+          <div class="qa-left">
+            <p class="section-eyebrow">CRUNCH LAB &mdash; DETAILS</p>
+            <h2 class="section-display">
+              <span>GOOD</span>
+              <span>TO KNOW</span>
+            </h2>
+            <p class="qa-lead">
+              Everything behind the crispness, the air pillow, the concept store, and the real-time 3D craft running in your browser.
+            </p>
+          </div>
+          <div class="qa-list" id="qa-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 7: JOIN / FOOTER ==================== -->
+      <footer class="join-section" id="join" aria-label="Join First Dibs and credits">
+        <div class="join-glow" aria-hidden="true"></div>
+        <div class="join-inner">
+          <p class="section-eyebrow light">LIMITED BATCHES &mdash; DROP LIST</p>
+          <h2 class="join-title">FIRST DIBS</h2>
+          <p class="join-sub">
+            Get early word when experimental Crunch Lab flavors drop. Zero spam, just fresh crunch alerts.
+          </p>
+
+          <form class="join-form" id="join-form" novalidate>
+            <label for="join-email" class="sr-only">Email address</label>
+            <input type="email" id="join-email" name="email" placeholder="you@example.com" autocomplete="email" required />
+            <button type="submit" class="join-submit">Join the list</button>
+          </form>
+          <p class="join-feedback" id="join-feedback" aria-live="polite"></p>
+
+          <div class="footer-bar">
+            <div class="footer-brand">
+              <strong>Lay's Crunch Lab</strong>
+              <span>Fan &amp; portfolio showcase built with Three.js, GSAP &amp; Lenis. Pack artwork and logos belong to their owners.</span>
+            </div>
+            <div class="footer-links">
+              <a href="#flavors">Flavors</a>
+              <a href="#inside">Inside</a>
+              <a href="#shop">Shop</a>
+              <a href="#range">Range</a>
+              <a href="#qa">Q&amp;A</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Basket Drawer -->
+    <div class="drawer-backdrop" id="basket-backdrop" hidden></div>
+    <aside class="basket-drawer" id="basket-drawer" role="dialog" aria-modal="true" aria-labelledby="basket-title" hidden>
+      <div class="drawer-head">
+        <div>
+          <p class="drawer-eyebrow">CONCEPT BASKET</p>
+          <h2 id="basket-title">Your Crunch</h2>
+        </div>
+        <button type="button" class="drawer-close" id="basket-close" aria-label="Close basket">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="basket-items"></div>
+      <div class="drawer-foot">
+        <div class="drawer-row muted" id="basket-savings-row" hidden>
+          <span>Bundle savings</span>
+          <span id="basket-savings">-$1.49</span>
+        </div>
+        <div class="drawer-row total">
+          <span>Estimated total</span>
+          <strong id="basket-total">$0.00</strong>
+        </div>
+        <button type="button" class="drawer-checkout" id="basket-checkout" disabled>Complete concept order</button>
+        <p class="drawer-note" id="basket-note">Concept store only &mdash; nothing is charged.</p>
+      </div>
+    </aside>
+
+    <!-- First Dibs Modal -->
+    <div class="modal-backdrop" id="dibs-backdrop" hidden>
+      <div class="dibs-modal" id="dibs-modal" role="dialog" aria-modal="true" aria-labelledby="dibs-title">
+        <button type="button" class="drawer-close modal-x" id="dibs-close" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+        <p class="drawer-eyebrow">EARLY ACCESS</p>
+        <h2 id="dibs-title" class="dibs-heading">Get first dibs on new crunch.</h2>
+        <p class="dibs-copy">Drop your email to reserve a spot for the next small-batch tasting box.</p>
+        <form id="dibs-form" class="dibs-form" novalidate>
+          <label for="dibs-email" class="sr-only">Email address</label>
+          <input type="email" id="dibs-email" placeholder="you@example.com" required />
+          <button type="submit">Reserve my spot</button>
+        </form>
+        <p class="dibs-feedback" id="dibs-feedback" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- Subtle Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
